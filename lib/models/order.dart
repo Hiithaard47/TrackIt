@@ -45,7 +45,7 @@ class Order {
     }
 
     bill.writeln("-------------------");
-    bill.writeln("*Total: ₹$totalAmount*");
+    bill.writeln("*Total: AED$totalAmount*");
     return bill.toString();
   }
 }
