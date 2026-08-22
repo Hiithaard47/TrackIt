@@ -1,9 +1,21 @@
+import 'package:hive/hive.dart';
 import 'menu_item.dart';
 
-enum OrderStatus { pending, completed, cancelled }
+part 'order.g.dart';
 
-class OrderItem {
+@HiveType(typeId: 1)
+enum OrderStatus {
+  @HiveField(0) pending,
+  @HiveField(1) completed,
+  @HiveField(2) cancelled
+}
+
+@HiveType(typeId: 2)
+class OrderItem extends HiveObject {
+  @HiveField(0)
   final MenuItem menuItem;
+
+  @HiveField(1)
   final int quantity;
 
   OrderItem({required this.menuItem, required this.quantity});
@@ -11,11 +23,21 @@ class OrderItem {
   double get itemTotal => menuItem.price * quantity;
 }
 
-class Order {
+@HiveType(typeId: 3)
+class Order extends HiveObject {
+  @HiveField(0)
   final String id;
+
+  @HiveField(1)
   final String customerName;
+
+  @HiveField(2)
   final DateTime pickupTime;
-  final List items;
+
+  @HiveField(3)
+  final List<OrderItem> items;
+
+  @HiveField(4)
   OrderStatus status;
 
   Order({
@@ -26,26 +48,23 @@ class Order {
     this.status = OrderStatus.pending,
   });
 
-  // Automatically calculates the total price
   double get totalAmount {
     return items.fold(0, (sum, item) => sum + item.itemTotal);
   }
 
-  // Generates the WhatsApp-ready text block
   String generateWhatsAppBill() {
     StringBuffer bill = StringBuffer();
     bill.writeln("🧾 *Order Details*");
     bill.writeln("Customer: $customerName");
-    // We will format this date nicely later
-    bill.writeln("Pickup: ${pickupTime.hour}:${pickupTime.minute}");
+    bill.writeln("Pickup: ${pickupTime.hour}:${pickupTime.minute.toString().padLeft(2, '0')}");
     bill.writeln("-------------------");
 
     for (var item in items) {
-      bill.writeln("${item.menuItem.name} x${item.quantity} - AED${item.itemTotal}");
+      bill.writeln("${item.menuItem.name} x${item.quantity} - ₹${item.itemTotal}");
     }
 
     bill.writeln("-------------------");
-    bill.writeln("*Total: AED$totalAmount*");
+    bill.writeln("*Total: ₹$totalAmount*");
     return bill.toString();
   }
 }
