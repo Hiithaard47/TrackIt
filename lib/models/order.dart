@@ -41,7 +41,7 @@ class Order {
     bill.writeln("-------------------");
 
     for (var item in items) {
-      bill.writeln("${item.menuItem.name} x${item.quantity} - ₹${item.itemTotal}");
+      bill.writeln("${item.menuItem.name} x${item.quantity} - AED${item.itemTotal}");
     }
 
     bill.writeln("-------------------");
