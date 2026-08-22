@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-void main() {
+import 'screens/home_screen.dart';
+import 'models/menu_item.dart';
+import 'models/order.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+
+  Hive.registerAdapter(MenuItemAdapter());
+  Hive.registerAdapter(OrderStatusAdapter());
+  Hive.registerAdapter(OrderItemAdapter());
+  Hive.registerAdapter(OrderAdapter());
+
+  await Hive.openBox<MenuItem>('menuItems');
+  await Hive.openBox<Order>('orders');
+
   runApp(const IndianKhaanaApp());
 }
 
