@@ -54,17 +54,17 @@ class Order extends HiveObject {
 
   String generateWhatsAppBill() {
     StringBuffer bill = StringBuffer();
-    bill.writeln("🧾 *Order Details*");
+    bill.writeln("*Order Details* 🧾");
     bill.writeln("Customer: $customerName");
     bill.writeln("Pickup: ${pickupTime.hour}:${pickupTime.minute.toString().padLeft(2, '0')}");
     bill.writeln("-------------------");
 
     for (var item in items) {
-      bill.writeln("${item.menuItem.name} x${item.quantity} - ₹${item.itemTotal}");
+      bill.writeln("${item.menuItem.name} x ${item.quantity} - AED ${item.itemTotal}");
     }
 
     bill.writeln("-------------------");
-    bill.writeln("*Total: ₹$totalAmount*");
+    bill.writeln("*Total: AED$totalAmount*");
     return bill.toString();
   }
 }

@@ -15,7 +15,7 @@ void main() async {
   Hive.registerAdapter(OrderItemAdapter());
   Hive.registerAdapter(OrderAdapter());
 
-  await Hive.openBox<MenuItem>('menuItems');
+  await Hive.openBox<MenuItem>('menu_items');
   await Hive.openBox<Order>('orders');
 
   runApp(const IndianKhaanaApp());
@@ -30,7 +30,6 @@ class IndianKhaanaApp extends StatelessWidget {
       title: 'Indian Homemade Khaana',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // Using a warm, food-friendly orange as a base seed color
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
         useMaterial3: true,
       ),
