@@ -1,3 +1,4 @@
+import 'add_order_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -43,20 +44,10 @@ class HomeScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          final newItem = MenuItem(
-            id: 'm1',
-            name: 'Dal Bati Churma',
-            price: 300,
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const AddOrderScreen()),
           );
-
-          final newOrder = Order(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            customerName: 'Aarti Patel',
-            pickupTime: DateTime.now().add(const Duration(hours: 2)),
-            items: [OrderItem(menuItem: newItem, quantity: 2)],
-          );
-
-          await dbService.saveOrder(newOrder);
         },
         icon: const Icon(Icons.add),
         label: const Text('New Order'),
