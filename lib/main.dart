@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
-import 'screens/home_screen.dart';
+import 'screens/main_navigation.dart';
 import 'models/menu_item.dart';
 import 'models/order.dart';
 
@@ -33,7 +33,7 @@ class IndianKhaanaApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: const MainNavigation(),
     );
   }
 }
