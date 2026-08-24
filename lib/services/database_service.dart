@@ -21,4 +21,8 @@ class DatabaseService {
   Future<void> saveMenuItem(MenuItem item) async {
     await _menuBox.put(item.id, item);
   }
+
+  Future<void> deleteMenuItem(String id) async {
+    await _menuBox.delete(id);
+  }
 }

@@ -20,7 +20,8 @@ class OrderItem extends HiveObject {
 
   OrderItem({required this.menuItem, required this.quantity});
 
-  double get itemTotal => menuItem.price * quantity;
+  // Multiplies the exact per-unit cost by however many pcs/gms the customer ordered
+  double get itemTotal => menuItem.perUnitPrice * quantity;
 }
 
 @HiveType(typeId: 3)
@@ -54,17 +55,18 @@ class Order extends HiveObject {
 
   String generateWhatsAppBill() {
     StringBuffer bill = StringBuffer();
-    bill.writeln("*Order Details* 🧾");
+    bill.writeln("🧾 *Order Details*");
     bill.writeln("Customer: $customerName");
     bill.writeln("Pickup: ${pickupTime.hour}:${pickupTime.minute.toString().padLeft(2, '0')}");
     bill.writeln("-------------------");
 
     for (var item in items) {
-      bill.writeln("${item.menuItem.name} x ${item.quantity} - AED ${item.itemTotal}");
+      // Now it formats like: Aloo Paratha x5 pcs - 20.00 AED
+      bill.writeln("${item.menuItem.name} x ${item.quantity} ${item.menuItem.unitType} - ${item.itemTotal.toStringAsFixed(2)} AED");
     }
 
     bill.writeln("-------------------");
-    bill.writeln("*Total: AED$totalAmount*");
+    bill.writeln("*Total: ${totalAmount.toStringAsFixed(2)} AED*");
     return bill.toString();
   }
 }

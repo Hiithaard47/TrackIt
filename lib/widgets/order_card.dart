@@ -56,9 +56,11 @@ class OrderCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${item.quantity}x ${item.menuItem.name}',
-                      style: const TextStyle(fontSize: 18)),
-                  Text('AED${item.itemTotal}',
+                  Expanded(
+                    child: Text('${item.quantity} ${item.menuItem.unitType} x ${item.menuItem.name}',
+                        style: const TextStyle(fontSize: 18)),
+                  ),
+                  Text('AED${item.itemTotal.toStringAsFixed(2)}',
                       style: const TextStyle(fontSize: 18)),
                 ],
               ),
@@ -69,7 +71,7 @@ class OrderCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Total: AED${order.totalAmount}',
+                  'Total: AED${order.totalAmount.toStringAsFixed(2)}',
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
