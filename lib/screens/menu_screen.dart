@@ -37,38 +37,56 @@ class MenuScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // ROW: Base Quantity on left, Dropdown on right
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: quantityController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Base Quantity', border: OutlineInputBorder()),
+                // ROW: Base Quantity on left, ChoiceChips on right
+                Row(
+                  children: [
+                    // Expanded makes the text field take up all remaining space
+                    Expanded(
+                      child: TextField(
+                        controller: quantityController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Base Qty',
+                          border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        flex: 1,
-                        child: DropdownButtonFormField<String>(
-                          value: unitType,
-                          decoration: const InputDecoration(border: OutlineInputBorder()),
-                          items: const [
-                            DropdownMenuItem(value: 'pcs', child: Text('pcs')),
-                            DropdownMenuItem(value: 'gms', child: Text('gms')),
-                          ],
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                              setModalState(() {
-                                unitType = newValue;
-                              });
-                            }
-                          },
-                        ),
+                    ),
+                    const SizedBox(width: 16),
+
+                    // The new Side-by-Side Toggle for 'pcs'
+                    ChoiceChip(
+                      label: const Text('pcs'),
+                      selected: unitType == 'pcs',
+                      showCheckmark: false,
+                      selectedColor: Colors.orange, // Highlight color
+                      labelStyle: TextStyle(
+                        // Turns text white when selected, black when not
+                        color: unitType == 'pcs' ? Colors.white : Colors.black,
+                        fontWeight: FontWeight.bold,
                       ),
-                    ],
-                  ),
+                      onSelected: (selected) {
+                        // setModalState instantly redraws the popup to show the new highlight
+                        if (selected) setModalState(() => unitType = 'pcs');
+                      },
+                    ),
+                    const SizedBox(width: 8),
+
+                    // The new Side-by-Side Toggle for 'gms'
+                    ChoiceChip(
+                      label: const Text('gms'),
+                      selected: unitType == 'gms',
+                      showCheckmark: false,
+                      selectedColor: Colors.orange,
+                      labelStyle: TextStyle(
+                        color: unitType == 'gms' ? Colors.white : Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      onSelected: (selected) {
+                        if (selected) setModalState(() => unitType = 'gms');
+                      },
+                    ),
+                  ],
+                ),
                   const SizedBox(height: 16),
 
                   TextField(
