@@ -11,13 +11,13 @@ class MenuItem extends HiveObject {
   final String name;
 
   @HiveField(2)
-  final double basePrice; // e.g., 12 AED
+  final double basePrice;
 
   @HiveField(3)
-  final int baseQuantity; // e.g., 3 (pcs) or 250 (gms)
+  final int baseQuantity;
 
   @HiveField(4)
-  final String unitType; // 'pcs' or 'gms'
+  final String unitType;
 
   MenuItem({
     required this.id,
@@ -27,6 +27,6 @@ class MenuItem extends HiveObject {
     required this.unitType,
   });
 
-  // THE ENGINE: This automatically calculates the exact cost of 1 piece or 1 gram!
+  // calculate unit price for each dish
   double get perUnitPrice => basePrice / baseQuantity;
 }

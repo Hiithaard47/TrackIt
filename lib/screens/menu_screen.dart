@@ -11,13 +11,12 @@ class MenuScreen extends StatelessWidget {
     final nameController = TextEditingController();
     final quantityController = TextEditingController();
     final priceController = TextEditingController();
-    String unitType = 'pcs'; // Default dropdown value
+    String unitType = 'pcs';
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) {
-        // StatefulBuilder is required here so the dropdown can update visually when tapped
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setModalState) {
             return Padding(
@@ -37,10 +36,8 @@ class MenuScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                // ROW: Base Quantity on left, ChoiceChips on right
                 Row(
                   children: [
-                    // Expanded makes the text field take up all remaining space
                     Expanded(
                       child: TextField(
                         controller: quantityController,
@@ -53,25 +50,22 @@ class MenuScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 16),
 
-                    // The new Side-by-Side Toggle for 'pcs'
                     ChoiceChip(
                       label: const Text('pcs'),
                       selected: unitType == 'pcs',
                       showCheckmark: false,
-                      selectedColor: Colors.orange, // Highlight color
+                      selectedColor: Colors.orange,
                       labelStyle: TextStyle(
-                        // Turns text white when selected, black when not
+                        // turn text white when selected, black when not
                         color: unitType == 'pcs' ? Colors.white : Colors.black,
                         fontWeight: FontWeight.bold,
                       ),
                       onSelected: (selected) {
-                        // setModalState instantly redraws the popup to show the new highlight
                         if (selected) setModalState(() => unitType = 'pcs');
                       },
                     ),
                     const SizedBox(width: 8),
 
-                    // The new Side-by-Side Toggle for 'gms'
                     ChoiceChip(
                       label: const Text('gms'),
                       selected: unitType == 'gms',

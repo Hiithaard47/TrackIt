@@ -20,7 +20,6 @@ class OrderItem extends HiveObject {
 
   OrderItem({required this.menuItem, required this.quantity});
 
-  // Multiplies the exact per-unit cost by however many pcs/gms the customer ordered
   double get itemTotal => menuItem.perUnitPrice * quantity;
 }
 
@@ -61,7 +60,6 @@ class Order extends HiveObject {
     bill.writeln("-------------------");
 
     for (var item in items) {
-      // Now it formats like: Aloo Paratha x5 pcs - 20.00 AED
       bill.writeln("${item.menuItem.name} x ${item.quantity} ${item.menuItem.unitType} - ${item.itemTotal.toStringAsFixed(2)} AED");
     }
 

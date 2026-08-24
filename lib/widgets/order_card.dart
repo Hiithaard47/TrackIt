@@ -20,13 +20,12 @@ class _OrderCardState extends State<OrderCard> {
   @override
   Widget build(BuildContext context) {
     final timeFormat = DateFormat('h:mm a');
-    final order = widget.order; // Access the order from the StatefulWidget
+    final order = widget.order;
 
-    // The Animator: It watches the _isCompleting variable
     return AnimatedOpacity(
-      opacity: _isCompleting ? 0.0 : 1.0, // Fades to invisible if completing
-      duration: const Duration(milliseconds: 350), // Takes 350ms to fade
-      curve: Curves.easeOut, // Makes the fade look smooth and natural
+      opacity: _isCompleting ? 0.0 : 1.0,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOut,
       child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         elevation: 2,
@@ -36,7 +35,6 @@ class _OrderCardState extends State<OrderCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // header: customer name and time
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -100,7 +98,6 @@ class _OrderCardState extends State<OrderCard> {
 
                   Row(
                     children: [
-                      // copy bill button
                       OutlinedButton.icon(
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: order.generateWhatsAppBill()));
@@ -114,29 +111,25 @@ class _OrderCardState extends State<OrderCard> {
 
                       const SizedBox(width: 8),
 
-                      // done button
-                      ElevatedButton.icon(
-                        // If it's already completing, disable the button so she can't double-tap
-                        onPressed: _isCompleting ? null : () async {
-                          // 1. Start the fade animation
-                          setState(() {
-                            _isCompleting = true;
-                          });
+                      // only show "done" button is still unpressed
+                      if (order.status == OrderStatus.pending)
+                        ElevatedButton.icon(
+                          onPressed: _isCompleting ? null : () async {
+                            setState(() {
+                              _isCompleting = true;
+                            });
+                            await Future.delayed(const Duration(milliseconds: 350));
 
-                          // 2. Wait exactly 350ms for the animation to visually finish
-                          await Future.delayed(const Duration(milliseconds: 350));
-
-                          // 3. NOW update the database (which removes it from the list)
-                          order.status = OrderStatus.completed;
-                          await DatabaseService().saveOrder(order);
-                        },
-                        icon: const Icon(Icons.check_circle),
-                        label: const Text('Done'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green.shade600,
-                          foregroundColor: Colors.white,
+                            order.status = OrderStatus.completed;
+                            await DatabaseService().saveOrder(order);
+                          },
+                          icon: const Icon(Icons.check_circle),
+                          label: const Text('Done'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green.shade600,
+                            foregroundColor: Colors.white,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
