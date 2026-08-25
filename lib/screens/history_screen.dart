@@ -78,7 +78,36 @@ class HistoryScreen extends StatelessWidget {
               const Divider(height: 1, thickness: 1),
               Expanded(
                 child: completedOrders.isEmpty
-                    ? const Center(child: Text('No completed orders yet.', style: TextStyle(fontSize: 18, color: Colors.grey)))
+                    ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // A large, soft-colored icon representing a clean kitchen
+                          Icon(
+                            Icons.receipt_long,
+                            size: 100,
+                            color: Colors.orange.shade200,
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            "No orders yet",
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Take a break or add a new order!',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey.shade500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                     : ListView.builder(
                   itemCount: completedOrders.length,
                   itemBuilder: (context, index) {

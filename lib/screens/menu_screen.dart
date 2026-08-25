@@ -307,8 +307,37 @@ class MenuScreen extends StatelessWidget {
         valueListenable: Hive.box<MenuItem>('menu_items').listenable(),
         builder: (context, box, _) {
           final items = box.values.toList();
-          if (items.isEmpty) return const Center(child: Text('Your menu is empty. Add some dishes!', style: TextStyle(fontSize: 18, color: Colors.grey)));
-
+          if (items.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.menu_book, // A nice menu book icon
+                    size: 100,
+                    color: Colors.orange.shade200,
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Your menu is empty!',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tap "Add Dish" or bulk import to get started.',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: items.length,

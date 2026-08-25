@@ -171,6 +171,7 @@ class _OrderCardState extends State<OrderCard> {
                               onPressed: _isFading
                                   ? null
                                   : () {
+                                HapticFeedback.mediumImpact();HapticFeedback.mediumImpact();
                                 _runCompletionAnimation(() async {
                                   order.status = OrderStatus.completed;
                                   await DatabaseService().saveOrder(order);

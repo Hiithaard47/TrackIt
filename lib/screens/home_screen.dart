@@ -71,10 +71,34 @@ class HomeScreen extends StatelessWidget {
               // order list
               Expanded(
                 child: pendingOrders.isEmpty
-                    ? const Center(
-                  child: Text(
-                    'No pending orders! 🎉',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                    ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // A large, soft-colored icon representing a clean kitchen
+                      Icon(
+                        Icons.restaurant_menu,
+                        size: 100,
+                        color: Colors.orange.shade200,
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        "You're all caught up!",
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Take a break or add a new order.',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey.shade500,
+                        ),
+                      ),
+                    ],
                   ),
                 )
                     : ListView.builder(
