@@ -17,6 +17,40 @@ class _OrderCardState extends State<OrderCard> {
   // flag for order completion animation trigger
   bool _isCompleting = false;
 
+  Future<void> _showCancelDialog(BuildContext context, Order order) async {
+    // 1. Show the pop-up and wait for her choice
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancel Order?'),
+        content: Text('Are you sure you want to cancel the order for ${order.customerName}? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false), // Returns false
+            child: const Text('No, keep it', style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true), // Returns true
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Yes, Cancel Order'),
+          ),
+        ],
+      ),
+    );
+
+    // 2. If she tapped "Yes", run the animation and save to database
+    if (confirm == true) {
+      setState(() {
+        _isCompleting = true;
+      });
+
+      await Future.delayed(const Duration(milliseconds: 350));
+
+      order.status = OrderStatus.cancelled;
+      await DatabaseService().saveOrder(order);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final timeFormat = DateFormat('h:mm a');
@@ -96,22 +130,32 @@ class _OrderCardState extends State<OrderCard> {
                     ),
                   ),
 
+                  // We group the action buttons in their own Row
                   Row(
                     children: [
-                      OutlinedButton.icon(
+                      // NEW: Cancel Button (Only show if pending)
+                      if (order.status == OrderStatus.pending)
+                        IconButton(
+                          icon: const Icon(Icons.cancel_outlined, color: Colors.red),
+                          tooltip: 'Cancel Order',
+                          onPressed: _isCompleting ? null : () => _showCancelDialog(context, order),
+                        ),
+
+                      // COPY BUTTON (Changed to an IconButton to save horizontal space)
+                      IconButton(
+                        icon: const Icon(Icons.copy, color: Colors.blue),
+                        tooltip: 'Copy Bill',
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: order.generateWhatsAppBill()));
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Bill copied for WhatsApp! ✅')),
                           );
                         },
-                        icon: const Icon(Icons.copy),
-                        label: const Text('Copy'),
                       ),
 
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 4),
 
-                      // only show "done" button is still unpressed
+                      // DONE BUTTON
                       if (order.status == OrderStatus.pending)
                         ElevatedButton.icon(
                           onPressed: _isCompleting ? null : () async {
