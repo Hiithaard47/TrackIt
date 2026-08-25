@@ -1,37 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import '../models/order.dart';
 import '../widgets/order_card.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
+  // THE EXPORT ENGINE: Formats the data and opens the Android share sheet
+  void _exportLedger(List<Order> orders, double totalRevenue) {
+    if (orders.isEmpty) {
+      return; // Do nothing if there's no data to share
+    }
+
+    StringBuffer report = StringBuffer();
+    report.writeln("📊 *Indian Homemade Khaana - Ledger*");
+    report.writeln("Date: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}");
+    report.writeln("Total Revenue: ${totalRevenue.toStringAsFixed(2)} AED");
+    report.writeln("Orders Completed: ${orders.length}");
+    report.writeln("-------------------");
+
+    for (var order in orders) {
+      report.writeln("👤 ${order.customerName} - ${order.totalAmount.toStringAsFixed(2)} AED");
+    }
+
+    // This triggers the native pop-up at the bottom of the screen!
+    Share.share(report.toString(), subject: 'Khaana Ledger Backup');
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('History & Revenue'),
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
-      ),
-      body: ValueListenableBuilder<Box<Order>>(
-        valueListenable: Hive.box<Order>('orders').listenable(),
-        builder: (context, box, _) {
-          final allOrders = box.values.toList();
+    return ValueListenableBuilder<Box<Order>>(
+      valueListenable: Hive.box<Order>('orders').listenable(),
+      builder: (context, box, _) {
+        final allOrders = box.values.toList();
+        final completedOrders = allOrders.where((order) => order.status == OrderStatus.completed).toList();
+        completedOrders.sort((a, b) => b.pickupTime.compareTo(a.pickupTime));
+        final totalRevenue = completedOrders.fold(0.0, (sum, order) => sum + order.totalAmount);
 
-          // 1. FILTER: Keep only Completed orders
-          final completedOrders = allOrders.where((order) => order.status == OrderStatus.completed).toList();
-
-          // 2. SORT: Put the newest orders at the top (b compared to a)
-          completedOrders.sort((a, b) => b.pickupTime.compareTo(a.pickupTime));
-
-          // 3. MATH ENGINE: Loop through completed orders and add up the totals
-          // .fold starts at 0.0, and adds each order's total to the running sum
-          final totalRevenue = completedOrders.fold(0.0, (sum, order) => sum + order.totalAmount);
-
-          return Column(
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('History & Revenue'),
+            backgroundColor: Colors.orange,
+            foregroundColor: Colors.white,
+            actions: [
+              // THE EXPORT BUTTON
+              IconButton(
+                icon: const Icon(Icons.ios_share),
+                tooltip: 'Export Ledger',
+                onPressed: () => _exportLedger(completedOrders, totalRevenue),
+              ),
+            ],
+          ),
+          body: Column(
             children: [
-              // ANALYTICS HEADER
               Container(
                 padding: const EdgeInsets.all(20),
                 color: Colors.orange.shade50,
@@ -54,8 +76,6 @@ class HistoryScreen extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1, thickness: 1),
-
-              // HISTORY LIST
               Expanded(
                 child: completedOrders.isEmpty
                     ? const Center(child: Text('No completed orders yet.', style: TextStyle(fontSize: 18, color: Colors.grey)))
@@ -67,9 +87,9 @@ class HistoryScreen extends StatelessWidget {
                 ),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
