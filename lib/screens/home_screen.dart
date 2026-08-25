@@ -26,32 +26,69 @@ class HomeScreen extends StatelessWidget {
           final allOrders = box.values.toList();
           final now = DateTime.now();
 
-          //show only orders that are pending and scheduled for today
-          final activeOrders = allOrders.where((order) {
-            final isToday = order.pickupTime.year == now.year &&
-                order.pickupTime.month == now.month &&
-                order.pickupTime.day == now.day;
+          // orders for today
+          final todayOrders = allOrders.where((order) =>
+          order.pickupTime.year == now.year &&
+              order.pickupTime.month == now.month &&
+              order.pickupTime.day == now.day
+          ).toList();
 
-            return order.status == OrderStatus.pending && isToday;
-          }).toList();
+          final pendingToday = todayOrders.where((o) => o.status == OrderStatus.pending).length;
+          final completedToday = todayOrders.where((o) => o.status == OrderStatus.completed).length;
 
-          // earliest pickup at the top
-          activeOrders.sort((a, b) => a.pickupTime.compareTo(b.pickupTime));
+          // filter list to show only pending orders
+          final pendingOrders = allOrders.where((order) => order.status == OrderStatus.pending).toList();
+          pendingOrders.sort((a, b) => a.pickupTime.compareTo(b.pickupTime)); // Oldest first
 
-          if (activeOrders.isEmpty) {
-            return const Center(
-              child: Text(
-                'No pending orders for today!',
-                style: TextStyle(fontSize: 18, color: Colors.grey),
+          return Column(
+            children: [
+              // daily dashboard
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                color: Colors.orange.shade50,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.pending_actions, color: Colors.orange, size: 20),
+                        const SizedBox(width: 8),
+                        Text('Pending Today: $pendingToday', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
+                        const SizedBox(width: 8),
+                        Text('Done Today: $completedToday', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            );
-          }
+              const Divider(height: 1, thickness: 1),
 
-          return ListView.builder(
-            itemCount: activeOrders.length,
-            itemBuilder: (context, index) {
-              return OrderCard(order: activeOrders[index]);
-            },
+              // order list
+              Expanded(
+                child: pendingOrders.isEmpty
+                    ? const Center(
+                  child: Text(
+                    'No pending orders! 🎉',
+                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                  ),
+                )
+                    : ListView.builder(
+                  itemCount: pendingOrders.length,
+                  itemBuilder: (context, index) {
+                    final order = pendingOrders[index];
+                    return OrderCard(
+                      key: ValueKey(order.id),
+                      order: order,
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),

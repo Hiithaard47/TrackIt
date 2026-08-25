@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter/services.dart';
 
 import 'screens/main_navigation.dart';
 import 'models/menu_item.dart';
@@ -8,8 +9,11 @@ import 'models/order.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Hive.initFlutter();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
 
+  await Hive.initFlutter();
   Hive.registerAdapter(MenuItemAdapter());
   Hive.registerAdapter(OrderStatusAdapter());
   Hive.registerAdapter(OrderItemAdapter());
