@@ -4,7 +4,9 @@ import '../models/menu_item.dart';
 import '../services/database_service.dart';
 
 class AddOrderScreen extends StatefulWidget {
-  const AddOrderScreen({super.key});
+  final Order? existingOrder;
+
+  const AddOrderScreen({super.key, this.existingOrder});
 
   @override
   State<AddOrderScreen> createState() => _AddOrderScreenState();
@@ -22,6 +24,16 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
   void initState() {
     super.initState();
     _menu = _dbService.getMenuItems();
+
+    // pre-fill all fields if editing an existing order
+    if (widget.existingOrder != null) {
+      _nameController.text = widget.existingOrder!.customerName;
+      _pickupTime = widget.existingOrder!.pickupTime;
+
+      for (var item in widget.existingOrder!.items) {
+        _quantities[item.menuItem.id] = item.quantity;
+      }
+    }
   }
 
   Future<void> _selectTime() async {
@@ -49,14 +61,20 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
 
     if (items.isEmpty) return;
 
-    final newOrder = Order(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    // check if in editing mode
+    final isEditing = widget.existingOrder != null;
+
+    final savedOrder = Order(
+      // keep the same id if editing
+      id: isEditing ? widget.existingOrder!.id : DateTime.now().millisecondsSinceEpoch.toString(),
       customerName: _nameController.text,
       pickupTime: _pickupTime,
       items: items,
+      // keep the same status
+      status: isEditing ? widget.existingOrder!.status : OrderStatus.pending,
     );
 
-    await _dbService.saveOrder(newOrder);
+    await _dbService.saveOrder(savedOrder);
     if (mounted) Navigator.pop(context);
   }
 
@@ -95,19 +113,21 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
                   return ListTile(
                     title: Text(item.name, style: const TextStyle(fontSize: 20)),
                     subtitle: Text('${item.baseQuantity} ${item.unitType} • ${item.basePrice} AED', style: const TextStyle(fontSize: 14, color: Colors.grey)),
-                    // Replaced the +/- buttons with a fast text input!
                     trailing: SizedBox(
                       width: 100,
-                      child: TextField(
+                      child: TextFormField(
+                        // grab pre-filled quantity or leave blank if 0
+                        initialValue: _quantities[item.id] != null && _quantities[item.id]! > 0
+                            ? _quantities[item.id].toString()
+                            : '',
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: item.unitType, // Prompts her to type pcs or gms
+                          labelText: item.unitType,
                           border: const OutlineInputBorder(),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
                         onChanged: (val) {
                           setState(() {
-                            // If she deletes the text, it defaults back to 0
                             _quantities[item.id] = int.tryParse(val) ?? 0;
                           });
                         },
