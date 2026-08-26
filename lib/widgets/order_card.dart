@@ -15,9 +15,65 @@ class OrderCard extends StatefulWidget {
 }
 
 class _OrderCardState extends State<OrderCard> {
-  // We split the animation into two phases now
   bool _isFading = false;
   bool _isShrinking = false;
+
+  void _showOrderOptions(BuildContext context, Order order) {
+    HapticFeedback.heavyImpact();
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Text(
+                  'Order: ${order.customerName}',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(Icons.edit, color: Colors.orange),
+                  title: const Text('Edit Order', style: TextStyle(fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddOrderScreen(existingOrder: order),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.cancel_outlined, color: Colors.red),
+                  title: const Text('Cancel / Delete Order', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showCancelDialog(context, order);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Future<void> _showCancelDialog(BuildContext context, Order order) async {
     final confirm = await showDialog<bool>(
@@ -47,17 +103,13 @@ class _OrderCardState extends State<OrderCard> {
     }
   }
 
-  // A reusable engine for our new 3-step animation
   Future<void> _runCompletionAnimation(Future<void> Function() onComplete) async {
-    // 1. Fade out the card
     setState(() => _isFading = true);
     await Future.delayed(const Duration(milliseconds: 200));
 
-    // 2. Smoothly shrink the height to pull the other cards up
     setState(() => _isShrinking = true);
     await Future.delayed(const Duration(milliseconds: 300));
 
-    // 3. Save to database (which removes it from the list)
     await onComplete();
   }
 
@@ -66,15 +118,14 @@ class _OrderCardState extends State<OrderCard> {
     final timeFormat = DateFormat('h:mm a');
     final order = widget.order;
 
-    // THE MAGIC: AnimatedSize automatically animates when its child changes height
     return AnimatedSize(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
-      alignment: Alignment.topCenter, // Pulls the bottom cards upward smoothly
+      alignment: Alignment.topCenter,
       child: _isShrinking
-          ? const SizedBox(width: double.infinity, height: 0) // Phase 2: Collapse height to 0
+          ? const SizedBox(width: double.infinity, height: 0)
           : AnimatedOpacity(
-        opacity: _isFading ? 0.0 : 1.0, // Phase 1: Fade to invisible
+        opacity: _isFading ? 0.0 : 1.0,
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
         child: Card(
@@ -84,16 +135,9 @@ class _OrderCardState extends State<OrderCard> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () {
-              if (order.status == OrderStatus.pending) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => AddOrderScreen(existingOrder: order),
-                  ),
-                );
-              }
-            },
+            onLongPress: order.status == OrderStatus.pending
+                ? () => _showOrderOptions(context, order)
+                : null,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -102,10 +146,15 @@ class _OrderCardState extends State<OrderCard> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        order.customerName,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          order.customerName,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
@@ -131,6 +180,7 @@ class _OrderCardState extends State<OrderCard> {
                             style: const TextStyle(fontSize: 18),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${item.itemTotal.toStringAsFixed(2)} AED',
                           style: const TextStyle(fontSize: 18),
@@ -142,23 +192,25 @@ class _OrderCardState extends State<OrderCard> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Total: ${order.totalAmount.toStringAsFixed(2)} AED',
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      // SAFELY WRAPPED TOTAL TEXT
+                      Expanded(
+                        child: Text(
+                          'Total: ${order.totalAmount.toStringAsFixed(2)} AED',
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
+                      const SizedBox(width: 8),
+                      // SAFELY CONSTRAINED BUTTON ROW
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (order.status == OrderStatus.pending)
-                            IconButton(
-                              icon: const Icon(Icons.cancel_outlined, color: Colors.red),
-                              tooltip: 'Cancel Order',
-                              // Disable buttons if the animation is currently running
-                              onPressed: _isFading ? null : () => _showCancelDialog(context, order),
-                            ),
                           IconButton(
                             icon: const Icon(Icons.copy, color: Colors.blue),
                             tooltip: 'Copy Bill',
                             onPressed: () {
+                              HapticFeedback.lightImpact();
                               Clipboard.setData(ClipboardData(text: order.generateWhatsAppBill()));
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Bill copied for WhatsApp! ✅')),
@@ -171,7 +223,7 @@ class _OrderCardState extends State<OrderCard> {
                               onPressed: _isFading
                                   ? null
                                   : () {
-                                HapticFeedback.mediumImpact();HapticFeedback.mediumImpact();
+                                HapticFeedback.mediumImpact();
                                 _runCompletionAnimation(() async {
                                   order.status = OrderStatus.completed;
                                   await DatabaseService().saveOrder(order);
