@@ -31,11 +31,23 @@ TrackEat! solves this by providing a lightning-fast, offline-first mobile workfl
 * ## 📱 App Gallery
 
 ### Order Management & Lifecycle
-| Live Order Creation (GIF) | Order Actions (Edit / Cancel) | Order Completion & History (GIF) |
-| :---: | :---: | :---: |
-| <img src="./App%20Images%20and%20GIFs/David%20Order.gif" width="180" alt="Order Creation" /> | <img src="./App%20Images%20and%20GIFs/Edit%20Cancel%20Order.jpg" width="180" alt="Edit Cancel Order" /> | <img src="./App%20Images%20and%20GIFs/Done%20History.gif" width="180" alt="Order Completion" /> |
+<p align="center">
+  <img src="./App%20Images%20and%20GIFs/David%20Order.gif" width="180" alt="Live Order Creation" />
+  &nbsp;&nbsp;
+  <img src="./App%20Images%20and%20GIFs/Edit%20Cancel%20Order.jpg" width="180" alt="Order Actions" />
+  &nbsp;&nbsp;
+  <img src="./App%20Images%20and%20GIFs/Done%20History.gif" width="180" alt="Order Completion" />
+</p>
+
+---
 
 ### Menu Catalog & Dish Configuration
-| Menu Overview | Add New Dish | Edit Existing Dish | Bulk AI Import (GIF) |
-| :---: | :---: | :---: | :---: |
-| <img src="./App%20Images%20and%20GIFs/Menu.jpg" width="180" alt="Menu Screen" /> | <img src="./App%20Images%20and%20GIFs/Add%20New%20Dish.jpg" width="180" alt="Add Dish" /> | <img src="./App%20Images%20and%20GIFs/Edit%20Dish.jpg" width="180" alt="Edit Dish" /> | <img src="./App%20Images%20and%20GIFs/Bulk%20Import.gif" width="180" alt="Bulk Import" /> |
+<p align="center">
+  <img src="./App%20Images%20and%20GIFs/Menu.jpg" width="180" alt="Menu Overview" />
+  &nbsp;&nbsp;
+  <img src="./App%20Images%20and%20GIFs/Add%20New%20Dish.jpg" width="180" alt="Add Dish" />
+  &nbsp;&nbsp;
+  <img src="./App%20Images%20and%20GIFs/Edit%20Dish.jpg" width="180" alt="Edit Dish" />
+  &nbsp;&nbsp;
+  <img src="./App%20Images%20and%20GIFs/Bulk%20Import.gif" width="180" alt="Bulk Import" />
+</p>
